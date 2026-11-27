@@ -3,60 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz Sound-Board</title>
+<title>Quizabend Sound-Board</title>
 <style>
   :root{
-    --bg:#14161b; --card:#1f232b; --card-hover:#272c36; --border:#353b47;
-    --text:#f1f2f4; --muted:#9aa1ad; --accent:#4f8cff; --accent-bg:#1c2f52;
+    --silver:#c7d1e6; --silver-dim:#6f7fa8; --gold:#f5c542;
+    --face-top:#1c2578; --face-mid:#050a33; --face-bot:#0e1758;
+    --orange-top:#ffc062; --orange-mid:#e27800; --orange-bot:#ff9d26;
+    --text:#ffffff; --muted:#9aa6cc;
+    --h:76px; --cut:24px;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:2}
-  h1{font-size:20px;font-weight:600;margin:0 auto 0 0}
-  button,.btn{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 14px;cursor:pointer}
-  button:hover,.btn:hover{background:var(--card-hover)}
-  label.inline{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
-  input[type=range]{accent-color:var(--accent);width:140px}
-  main{padding:20px}
-  #drop{border:2px dashed var(--border);border-radius:14px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:20px}
-  #drop.over{border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
-  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--size,180px),1fr));gap:14px}
-  .pad{position:relative;height:calc(var(--size,180px) * 0.6);border-radius:14px;border:1px solid var(--border);background:var(--card);text-align:left;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .05s}
-  .pad:active{transform:scale(.98)}
-  .pad.playing{border:2px solid var(--accent);background:var(--accent-bg)}
-  .pad .key{font-family:ui-monospace,monospace;font-size:13px;color:var(--muted)}
-  .pad .name{font-size:17px;font-weight:600;line-height:1.25;word-break:break-word}
-  .pad .bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--accent)}
-  .pad .del{position:absolute;top:6px;right:8px;padding:0 6px;border:none;background:none;color:var(--muted);font-size:16px;display:none}
-  body.edit .pad .del{display:block}
-  .hint{color:var(--muted);font-size:13px;margin-top:20px;line-height:1.6}
-  kbd{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(90,110,255,.35), transparent 70%),
+      radial-gradient(ellipse at 50% 120%, #1a1f6e 0%, transparent 60%),
+      linear-gradient(180deg,#070b3a 0%,#02031a 100%);
+    background-attachment:fixed;
+  }
+  header{padding:24px 20px 8px;text-align:center}
+  h1{
+    margin:0 0 18px;font-size:clamp(24px,4vw,40px);font-weight:700;letter-spacing:.04em;
+    color:var(--gold);text-shadow:0 0 18px rgba(245,197,66,.45)
+  }
+  h1 .gem{display:inline-block;transform:rotate(45deg);width:.5em;height:.5em;border:2px solid var(--gold);margin:0 .5em;vertical-align:.12em}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+  .ctl{
+    font:inherit;font-size:14px;color:var(--text);background:linear-gradient(180deg,var(--face-top),var(--face-mid));
+    border:2px solid var(--silver-dim);border-radius:999px;padding:8px 18px;cursor:pointer
+  }
+  .ctl:hover{border-color:var(--silver)}
+  .joker{
+    width:54px;height:54px;border-radius:50%;padding:0;font-size:18px;
+    border:2px solid var(--silver);display:inline-flex;align-items:center;justify-content:center
+  }
+  .ctl-label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  input[type=range]{accent-color:var(--gold);width:120px}
+  input[type=checkbox]{accent-color:var(--gold)}
+  main{padding:18px 12px 30px;max-width:1300px;margin:0 auto}
+  #drop{
+    display:block;border:2px dashed var(--silver-dim);border-radius:14px;padding:14px;margin:0 14px 22px;
+    text-align:center;color:var(--muted);cursor:pointer;font-size:14px
+  }
+  #drop.over{border-color:var(--gold);color:var(--gold);background:rgba(245,197,66,.08)}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,300px),1fr));row-gap:16px;column-gap:0}
+  .wrap{position:relative;height:var(--h)}
+  .wrap::before{
+    content:"";position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);
+    background:var(--silver-dim)
+  }
+  .pad{
+    position:absolute;top:0;bottom:0;left:14px;right:14px;border:none;padding:2px;cursor:pointer;
+    background:var(--silver);
+    clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% 50%,calc(100% - var(--cut)) 100%,var(--cut) 100%,0 50%);
+    font:inherit;color:inherit;text-align:left
+  }
+  .face{
+    position:relative;width:100%;height:100%;display:flex;align-items:center;gap:12px;
+    padding:0 calc(var(--cut) + 10px);overflow:hidden;
+    clip-path:polygon(calc(var(--cut) - 1px) 0,calc(100% - var(--cut) + 1px) 0,100% 50%,calc(100% - var(--cut) + 1px) 100%,calc(var(--cut) - 1px) 100%,0 50%);
+    background:linear-gradient(180deg,var(--face-top) 0%,var(--face-mid) 55%,var(--face-bot) 100%)
+  }
+  .pad:hover .face{background:linear-gradient(180deg,#2a36a0 0%,#0a1150 55%,#18237a 100%)}
+  .key{color:var(--gold);font-weight:700;font-size:20px;min-width:1.3em}
+  .name{font-size:clamp(15px,1.6vw,19px);font-weight:600;line-height:1.2;word-break:break-word}
+  .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
+  .pad.playing{background:#fff}
+  .pad.playing .face{background:linear-gradient(180deg,var(--orange-top) 0%,var(--orange-mid) 55%,var(--orange-bot) 100%);color:#1a0d00}
+  .pad.playing .key{color:#1a0d00}
+  .pad.playing .bar{background:#fff}
+  .del{
+    display:none;margin-left:auto;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px
+  }
+  body.edit .del{display:block}
+  body.edit .name{outline:1px dashed var(--silver-dim);outline-offset:3px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.7;text-align:center;margin-top:28px}
+  kbd{border:1px solid var(--silver-dim);border-radius:4px;padding:0 5px;font-size:12px;color:var(--text)}
 </style>
 </head>
 <body>
 <header>
-  <h1>Quiz Sound-Board</h1>
-  <button id="stopBtn" title="Leertaste">■ Alles stoppen</button>
-  <label class="inline"><input type="checkbox" id="overlap"> Überlagern</label>
-  <label class="inline">Lautstärke <input type="range" id="vol" min="0" max="100" value="90"></label>
-  <label class="inline">Grösse <input type="range" id="size" min="120" max="320" value="180"></label>
-  <button id="editBtn">Bearbeiten</button>
-  <button id="fsBtn">Vollbild</button>
+  <h1 id="title"></h1>
+  <div class="controls">
+    <button class="ctl joker" id="stopBtn" title="Alles stoppen (Leertaste)" tabindex="-1">■</button>
+    <label class="ctl-label"><input type="checkbox" id="overlap"> Überlagern</label>
+    <label class="ctl-label">Lautstärke <input type="range" id="vol" min="0" max="100" value="90" tabindex="-1"></label>
+    <label class="ctl-label">Grösse <input type="range" id="size" min="220" max="520" value="300" tabindex="-1"></label>
+    <button class="ctl" id="editBtn" tabindex="-1">Bearbeiten</button>
+    <button class="ctl" id="fsBtn" tabindex="-1">Vollbild</button>
+  </div>
 </header>
 
 <main>
-  <!--<label id="drop">
+  <label id="drop">
     Weitere Audiodateien hierher ziehen oder klicken (mp3, wav, m4a, ogg)
     <input type="file" id="fileInput" accept="audio/*" multiple hidden>
-  </label>-->
+  </label>
   <div id="grid"></div>
   <p class="hint">
-    Tasten <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> und <kbd>A</kbd>–<kbd>Z</kbd> spielen die Knöpfe ab, nochmal drücken stoppt.
-    <kbd>Leertaste</kbd> stoppt alles. Im Bearbeiten-Modus: Doppelklick auf einen Namen zum Umbenennen, ✕ zum Entfernen.
+    <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> und <kbd>A</kbd>–<kbd>Z</kbd> spielen die Knöpfe ab (auch Ziffernblock), nochmal drücken stoppt.
+    <kbd>Leertaste</kbd> oder <kbd>Esc</kbd> stoppt alles. Im Bearbeiten-Modus: Doppelklick auf einen Namen zum Umbenennen, ✕ zum Entfernen.
   </p>
 </main>
 
 <script>
+/* ===== Einstellungen ===== */
+const TITLE = "Wird Papi Millionär?";
+
 const SOUNDS = [
   { name: "Intro",   file: "sounds/intro.mp3" },
   { name: "Frage Stufe 1",   file: "sounds/question_easy.mp3" },
@@ -69,19 +123,26 @@ const SOUNDS = [
   { name: "Finale Falsch!",   file: "sounds/final_wrong.mp3" },
   { name: "Joker",   file: "sounds/joker.mp3" },
   { name: "Einloggen",   file: "sounds/log_answer.mp3" },
-  { name: "Nächste 1",   file: "sounds/log_answer.mp3" },
-  { name: "Nächste 2",   file: "sounds/log_answer.mp3" },
+  { name: "Nächste 1",   file: "sounds/next_1.mp3" },
+  { name: "Nächste 2",   file: "sounds/next_2.mp3" },
   { name: "Spielgewinn",   file: "sounds/final_won.mp3" },
 ];
 
-const KEYS = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+document.getElementById("title").innerHTML =
+  '<span class="gem"></span>' + TITLE.replace(/</g, "&lt;") + '<span class="gem"></span>';
+document.title = TITLE + " – Sound-Board";
+
+const KEY_LABELS = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const grid = document.getElementById("grid");
 const overlap = document.getElementById("overlap");
 const pads = [];
 let volume = 0.9;
 
 function stopAll() {
-  pads.forEach(p => { p.audio.pause(); p.audio.currentTime = 0; p.el.classList.remove("playing"); p.bar.style.width = "0"; });
+  pads.forEach(p => {
+    p.audio.pause(); p.audio.currentTime = 0;
+    p.btn.classList.remove("playing"); p.bar.style.width = "0";
+  });
 }
 
 function play(p) {
@@ -89,31 +150,37 @@ function play(p) {
   if (!overlap.checked) stopAll();
   p.audio.currentTime = 0;
   p.audio.volume = volume;
-  p.audio.play().catch(err => alert("Konnte nicht abspielen: " + p.name.textContent));
+  p.audio.play().catch(() => alert("Konnte nicht abspielen: " + p.name.textContent));
 }
 
-function relabelKeys() {
-  pads.forEach((p, i) => p.key.textContent = KEYS[i] || "");
-}
+function relabel() { pads.forEach((p, i) => p.key.textContent = KEY_LABELS[i] ? KEY_LABELS[i] + ":" : ""); }
 
 function addPad(label, src) {
-  const el = document.createElement("button");
-  el.className = "pad";
-  el.innerHTML = '<span class="key"></span><span class="name"></span><span class="del" title="Entfernen">✕</span><div class="bar"></div>';
+  const wrap = document.createElement("div");
+  wrap.className = "wrap";
+  wrap.innerHTML =
+    '<button class="pad" tabindex="-1"><div class="face">' +
+    '<span class="key"></span><span class="name"></span>' +
+    '<span class="del" title="Entfernen">✕</span><div class="bar"></div></div></button>';
+  const btn = wrap.querySelector(".pad");
   const p = {
-    el, audio: new Audio(src),
-    key: el.querySelector(".key"), name: el.querySelector(".name"),
-    bar: el.querySelector(".bar"), del: el.querySelector(".del")
+    wrap, btn, audio: new Audio(src),
+    key: wrap.querySelector(".key"), name: wrap.querySelector(".name"),
+    bar: wrap.querySelector(".bar"), del: wrap.querySelector(".del")
   };
   p.name.textContent = label;
   p.audio.preload = "auto";
-  p.audio.addEventListener("play", () => el.classList.add("playing"));
-  p.audio.addEventListener("pause", () => el.classList.remove("playing"));
-  p.audio.addEventListener("ended", () => { el.classList.remove("playing"); p.bar.style.width = "0"; });
+  p.audio.addEventListener("play", () => btn.classList.add("playing"));
+  p.audio.addEventListener("pause", () => btn.classList.remove("playing"));
+  p.audio.addEventListener("ended", () => { btn.classList.remove("playing"); p.bar.style.width = "0"; });
   p.audio.addEventListener("timeupdate", () => {
     if (p.audio.duration) p.bar.style.width = (p.audio.currentTime / p.audio.duration * 100) + "%";
   });
-  el.addEventListener("click", () => { if (!document.body.classList.contains("edit")) play(p); });
+  btn.addEventListener("mousedown", e => e.preventDefault());
+  btn.addEventListener("click", () => {
+    btn.blur();
+    if (!document.body.classList.contains("edit")) play(p);
+  });
   p.name.addEventListener("dblclick", e => {
     if (!document.body.classList.contains("edit")) return;
     e.stopPropagation();
@@ -122,14 +189,12 @@ function addPad(label, src) {
   });
   p.del.addEventListener("click", e => {
     e.stopPropagation();
-    p.audio.pause();
-    el.remove();
-    pads.splice(pads.indexOf(p), 1);
-    relabelKeys();
+    p.audio.pause(); wrap.remove();
+    pads.splice(pads.indexOf(p), 1); relabel();
   });
-  grid.appendChild(el);
+  grid.appendChild(wrap);
   pads.push(p);
-  relabelKeys();
+  relabel();
 }
 
 function loadFiles(list) {
@@ -141,35 +206,52 @@ function loadFiles(list) {
 
 SOUNDS.forEach(s => addPad(s.name, s.file));
 
+/* Dateien laden */
 document.getElementById("fileInput").addEventListener("change", e => { loadFiles(e.target.files); e.target.value = ""; });
 const drop = document.getElementById("drop");
-["dragover", "dragenter"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragenter", "dragover"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
 document.addEventListener("dragleave", e => { if (!e.relatedTarget) drop.classList.remove("over"); });
 document.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); loadFiles(e.dataTransfer.files); });
 
+/* Bedienelemente */
+document.querySelectorAll("button.ctl, input").forEach(el =>
+  el.addEventListener("mouseup", () => setTimeout(() => el.blur(), 0)));
 document.getElementById("stopBtn").addEventListener("click", stopAll);
 document.getElementById("vol").addEventListener("input", e => {
   volume = e.target.value / 100;
   pads.forEach(p => p.audio.volume = volume);
 });
 document.getElementById("size").addEventListener("input", e => {
-  document.documentElement.style.setProperty("--size", e.target.value + "px");
+  const w = +e.target.value;
+  document.documentElement.style.setProperty("--w", w + "px");
+  document.documentElement.style.setProperty("--h", Math.round(w * 0.25) + "px");
 });
 document.getElementById("editBtn").addEventListener("click", e => {
   const on = document.body.classList.toggle("edit");
-  e.target.textContent = on ? "Fertig" : "Bearbeiten";
+  e.currentTarget.textContent = on ? "Fertig" : "Bearbeiten";
 });
 document.getElementById("fsBtn").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => {});
 });
 
-document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" && e.target.type === "text") return;
-  if (e.code === "Space") { e.preventDefault(); stopAll(); return; }
-  const i = KEYS.indexOf(e.key.toUpperCase());
+/* Tastatur: physische Tasten, unabhängig vom Layout */
+function indexFromCode(code) {
+  let m = code.match(/^(?:Digit|Numpad)(\d)$/);
+  if (m) { const d = +m[1]; return d === 0 ? 9 : d - 1; }
+  m = code.match(/^Key([A-Z])$/);
+  if (m) return 10 + m[1].charCodeAt(0) - 65;
+  return -1;
+}
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.code === "Space" || e.code === "Escape") {
+    e.preventDefault(); stopAll(); return;
+  }
+  const i = indexFromCode(e.code);
   if (i >= 0 && pads[i]) { e.preventDefault(); play(pads[i]); }
-});
+}, true);
+window.addEventListener("keyup", e => { if (e.code === "Space") e.preventDefault(); }, true);
 </script>
 </body>
 </html>
